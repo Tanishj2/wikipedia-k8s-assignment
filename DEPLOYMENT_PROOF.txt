@@ -1,0 +1,211 @@
+================================================================================
+WIKIPEDIA K8S ASSIGNMENT - DEPLOYMENT PROOF
+================================================================================
+Author: Tanish Jain
+Date: $(date)
+GitHub: https://github.com/Tanishj2
+
+This file contains output from a live running Kubernetes deployment.
+
+================================================================================
+
+================================================================================
+1. ALL PODS STATUS
+================================================================================
+
+NAME                          READY   STATUS    RESTARTS   AGE   IP          NODE             NOMINATED NODE   READINESS GATES
+fastapi-6655d967bf-fbmjp      1/1     Running   0          52m   10.1.0.12   docker-desktop   <none>           <none>
+fastapi-6655d967bf-ttpdg      1/1     Running   0          52m   10.1.0.14   docker-desktop   <none>           <none>
+grafana-c9f5775bd-jczp5       1/1     Running   0          52m   10.1.0.11   docker-desktop   <none>           <none>
+postgres-57bb7b66b4-tvz6j     1/1     Running   0          41m   10.1.0.15   docker-desktop   <none>           <none>
+prometheus-58d4bdd88c-72p6z   1/1     Running   0          52m   10.1.0.13   docker-desktop   <none>           <none>
+
+================================================================================
+2. ALL KUBERNETES RESOURCES
+================================================================================
+
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/fastapi-6655d967bf-fbmjp      1/1     Running   0          52m
+pod/fastapi-6655d967bf-ttpdg      1/1     Running   0          52m
+pod/grafana-c9f5775bd-jczp5       1/1     Running   0          52m
+pod/postgres-57bb7b66b4-tvz6j     1/1     Running   0          41m
+pod/prometheus-58d4bdd88c-72p6z   1/1     Running   0          52m
+
+NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/fastapi      ClusterIP   10.107.148.50    <none>        8000/TCP   52m
+service/grafana      ClusterIP   10.110.184.146   <none>        3000/TCP   52m
+service/kubernetes   ClusterIP   10.96.0.1        <none>        443/TCP    61m
+service/postgres     ClusterIP   10.108.65.157    <none>        5432/TCP   52m
+service/prometheus   ClusterIP   10.102.156.137   <none>        9090/TCP   52m
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/fastapi      2/2     2            2           52m
+deployment.apps/grafana      1/1     1            1           52m
+deployment.apps/postgres     1/1     1            1           52m
+deployment.apps/prometheus   1/1     1            1           52m
+
+NAME                                    DESIRED   CURRENT   READY   AGE
+replicaset.apps/fastapi-6655d967bf      2         2         2       52m
+replicaset.apps/grafana-c9f5775bd       1         1         1       52m
+replicaset.apps/postgres-57bb7b66b4     1         1         1       52m
+replicaset.apps/prometheus-58d4bdd88c   1         1         1       52m
+
+NAME                                              REFERENCE            TARGETS                                     MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/fastapi-hpa   Deployment/fastapi   cpu: <unknown>/70%, memory: <unknown>/80%   2         5         2          52m
+
+================================================================================
+3. HORIZONTAL POD AUTOSCALER (HPA)
+================================================================================
+
+NAME          REFERENCE            TARGETS                                     MINPODS   MAXPODS   REPLICAS   AGE
+fastapi-hpa   Deployment/fastapi   cpu: <unknown>/70%, memory: <unknown>/80%   2         5         2          52m
+
+================================================================================
+4. SERVICES AND ENDPOINTS
+================================================================================
+
+NAME         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+fastapi      ClusterIP   10.107.148.50    <none>        8000/TCP   52m
+grafana      ClusterIP   10.110.184.146   <none>        3000/TCP   52m
+kubernetes   ClusterIP   10.96.0.1        <none>        443/TCP    61m
+postgres     ClusterIP   10.108.65.157    <none>        5432/TCP   52m
+prometheus   ClusterIP   10.102.156.137   <none>        9090/TCP   52m
+
+NAME         ENDPOINTS                       AGE
+fastapi      10.1.0.12:8000,10.1.0.14:8000   52m
+grafana      10.1.0.11:3000                  52m
+kubernetes   192.168.65.3:6443               61m
+postgres     10.1.0.15:5432                  52m
+prometheus   10.1.0.13:9090                  52m
+
+================================================================================
+5. PERSISTENT VOLUME CLAIMS (PostgreSQL Storage)
+================================================================================
+
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-7eaa015f-5732-4950-84f9-06304bd8e33f   5Gi        RWO            hostpath       <unset>                 52m
+
+================================================================================
+6. INGRESS CONFIGURATION
+================================================================================
+
+NAME           CLASS   HOSTS   ADDRESS   PORTS   AGE
+wiki-ingress   nginx   *                 80      52m
+
+Name:             wiki-ingress
+Labels:           app=wiki
+                  app.kubernetes.io/managed-by=Helm
+Namespace:        default
+Address:          
+Ingress Class:    nginx
+Default backend:  <default>
+Rules:
+  Host        Path  Backends
+  ----        ----  --------
+  *           
+              /users(/|$)(.*)     fastapi:8000 (10.1.0.12:8000,10.1.0.14:8000)
+              /posts(/|$)(.*)     fastapi:8000 (10.1.0.12:8000,10.1.0.14:8000)
+              /metrics(/|$)(.*)   fastapi:8000 (10.1.0.12:8000,10.1.0.14:8000)
+              /grafana(/|$)(.*)   grafana:3000 (10.1.0.11:3000)
+Annotations:  meta.helm.sh/release-name: wiki-app
+              meta.helm.sh/release-namespace: default
+              nginx.ingress.kubernetes.io/rewrite-target: /$2
+              nginx.ingress.kubernetes.io/use-regex: true
+Events:       <none>
+
+================================================================================
+7. API TEST - CREATE USER
+================================================================================
+
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    93  100    73  100    20    450    123 --:--:-- --:--:-- --:--:--   574
+{"id":77,"name":"ProofTest","created_time":"2025-11-22T08:08:12.936044Z"}
+
+================================================================================
+8. API TEST - GET USER
+================================================================================
+
+{"detail":"Not Found"}
+
+================================================================================
+9. PROMETHEUS METRICS (User and Post Counters)
+================================================================================
+
+# HELP users_created_total Total number of users created
+# TYPE users_created_total counter
+users_created_total 77.0
+# HELP posts_created_total Total number of posts created
+# TYPE posts_created_total counter
+posts_created_total 11.0
+
+================================================================================
+10. HELM RELEASE STATUS
+================================================================================
+
+NAME    	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART           	APP VERSION
+wiki-app	default  	1       	2025-11-22 12:45:40.425096 +0530 IST	deployed	wiki-chart-1.0.0	1.0        
+
+NAME: wiki-app
+LAST DEPLOYED: Sat Nov 22 12:45:40 2025
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+================================================================================
+11. FASTAPI POD LOGS (Recent Activity)
+================================================================================
+
+Defaulted container "fastapi" out of: fastapi, wait-for-postgres (init)
+Defaulted container "fastapi" out of: fastapi, wait-for-postgres (init)
+2025-11-22 08:08:12,951 INFO sqlalchemy.engine.Engine SELECT users.id, users.name, users.created_time 
+FROM users 
+WHERE users.id = $1::INTEGER
+2025-11-22 08:08:12,951 INFO sqlalchemy.engine.Engine [cached since 3031s ago] (77,)
+INFO:     127.0.0.1:48544 - "POST /users HTTP/1.1" 200 OK
+2025-11-22 08:08:12,958 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:59114 - "GET /users/1 HTTP/1.1" 404 Not Found
+INFO:     10.1.0.1:62822 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59122 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     10.1.0.1:62834 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:62846 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:55676 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:55692 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:55420 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:55328 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:55340 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:60792 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.13:49278 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     10.1.0.1:60808 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:60824 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:63648 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:63656 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:63666 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.13:34538 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     10.1.0.1:65516 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:65518 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:65530 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.1:62252 - "GET / HTTP/1.1" 200 OK
+INFO:     10.1.0.13:57422 - "GET /metrics HTTP/1.1" 200 OK
+
+================================================================================
+12. DEPLOYMENT SUMMARY
+================================================================================
+
+Deployment Name: wiki-app
+Namespace: default
+Components Running:
+  - Total Pods: 5
+  - FastAPI Pods: 2
+  - PostgreSQL Pods: 1
+  - Prometheus Pods: 1
+  - Grafana Pods: 1
+
+✅ All commands executed successfully!
+
+================================================================================
+END OF DEPLOYMENT PROOF
+================================================================================
+

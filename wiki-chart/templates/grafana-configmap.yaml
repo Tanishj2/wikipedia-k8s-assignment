@@ -1,0 +1,217 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: {{ .Values.global.namespace }}
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:{{ .Values.prometheus.port }}
+        isDefault: true
+        editable: true
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards-config
+  namespace: {{ .Values.global.namespace }}
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: 'default'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        updateIntervalSeconds: 10
+        allowUiUpdates: true
+        options:
+          path: /var/lib/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard
+  namespace: {{ .Values.global.namespace }}
+data:
+  wiki-dashboard.json: |
+    {
+      "dashboard": {
+        "id": null,
+        "uid": "wiki-creation-dashboard",
+        "title": "Wikipedia API - User & Post Creation Dashboard",
+        "tags": ["wiki", "fastapi", "creation"],
+        "timezone": "browser",
+        "schemaVersion": 16,
+        "version": 1,
+        "refresh": "5s",
+        "time": {
+          "from": "now-15m",
+          "to": "now"
+        },
+        "panels": [
+          {
+            "id": 1,
+            "title": "Total Users Created",
+            "type": "stat",
+            "targets": [
+              {
+                "expr": "users_created_total",
+                "refId": "A"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 0
+            },
+            "options": {
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto",
+              "orientation": "auto",
+              "reduceOptions": {
+                "values": false,
+                "calcs": ["lastNotNull"]
+              }
+            },
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {"value": 0, "color": "green"},
+                    {"value": 50, "color": "yellow"},
+                    {"value": 100, "color": "red"}
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": 2,
+            "title": "Total Posts Created",
+            "type": "stat",
+            "targets": [
+              {
+                "expr": "posts_created_total",
+                "refId": "A"
+              }
+            ],
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 0
+            },
+            "options": {
+              "colorMode": "value",
+              "graphMode": "area",
+              "justifyMode": "auto",
+              "orientation": "auto",
+              "reduceOptions": {
+                "values": false,
+                "calcs": ["lastNotNull"]
+              }
+            },
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "thresholds"
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {"value": 0, "color": "green"},
+                    {"value": 100, "color": "yellow"},
+                    {"value": 200, "color": "red"}
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "title": "User Creation Rate (per minute)",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(users_created_total[1m])",
+                "refId": "A",
+                "legendFormat": "Users/min"
+              }
+            ],
+            "gridPos": {
+              "h": 9,
+              "w": 12,
+              "x": 0,
+              "y": 8
+            },
+            "xaxis": {
+              "mode": "time",
+              "show": true
+            },
+            "yaxes": [
+              {
+                "format": "short",
+                "label": "Rate",
+                "show": true
+              },
+              {
+                "format": "short",
+                "show": true
+              }
+            ],
+            "lines": true,
+            "fill": 1,
+            "linewidth": 2
+          },
+          {
+            "id": 4,
+            "title": "Post Creation Rate (per minute)",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(posts_created_total[1m])",
+                "refId": "A",
+                "legendFormat": "Posts/min"
+              }
+            ],
+            "gridPos": {
+              "h": 9,
+              "w": 12,
+              "x": 12,
+              "y": 8
+            },
+            "xaxis": {
+              "mode": "time",
+              "show": true
+            },
+            "yaxes": [
+              {
+                "format": "short",
+                "label": "Rate",
+                "show": true
+              },
+              {
+                "format": "short",
+                "show": true
+              }
+            ],
+            "lines": true,
+            "fill": 1,
+            "linewidth": 2
+          }
+        ]
+      }
+    }
+

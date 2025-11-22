@@ -1,0 +1,78 @@
+# Default values for wiki-chart
+# This file contains configuration values for all components
+
+# FastAPI Service Configuration
+fastapi:
+  image_name: fastapi-wiki  # Can be overridden during helm install
+  image_tag: latest
+  replicas: 2
+  port: 8000
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  # Horizontal Pod Autoscaler configuration
+  autoscaling:
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPU: 70
+    targetMemory: 80
+
+# PostgreSQL Configuration
+postgres:
+  image: postgres:16-alpine
+  replicas: 1
+  port: 5432
+  database: wikidb
+  username: wikiuser
+  password: wikipass
+  storage: 5Gi
+  storageClass: standard
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+
+# Prometheus Configuration
+prometheus:
+  image: prom/prometheus:latest
+  replicas: 1
+  port: 9090
+  storage: 2Gi
+  storageClass: standard
+  scrapeInterval: 15s
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "400m"
+
+# Grafana Configuration
+grafana:
+  image: grafana/grafana:latest
+  replicas: 1
+  port: 3000
+  adminUser: admin
+  adminPassword: admin
+  storage: 1Gi
+  storageClass: standard
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "400m"
+
+# Global settings
+global:
+  namespace: default
+

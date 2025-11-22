@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+app.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Documentation (keep only README in image)
+*.md
+!README.md
+
+# Git
+.git/
+.gitignore
+
+# Misc
+*.log
+.env
+.env.local
+uv.lock
+pyproject.toml
